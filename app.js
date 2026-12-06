@@ -834,3 +834,59 @@ async function applyDefaultPricesToCloud() {
   await batch.commit();
   showToast(`✅ ${updatedCount}件の参考価格を反映しました！`);
 }
+
+// ==========================================
+// レーン合計目安金額＆カンマ区切り表記対応
+// ==========================================
+const _origRenderMain = renderMain;
+renderMain = function() {
+  _origRenderMain();
+  const planTotal = items
+    .filter(i => Number(i.status) === 1)
+    .reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+  const basketTotal = items
+    .filter(i => Number(i.status) === 2)
+    .reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+
+  const sumPlanEl = document.getElementById("sumPlan");
+  const sumBasketEl = document.getElementById("sumBasket");
+  if (sumPlanEl) sumPlanEl.innerText = planTotal > 0 ? `（約${planTotal.toLocaleString()}円）` : "";
+  if (sumBasketEl) sumBasketEl.innerText = basketTotal > 0 ? `（約${basketTotal.toLocaleString()}円）` : "";
+};
+
+renderMaster = function() {
+  renderMasterFilterChips();
+  const kw = document.getElementById("masterSearch").value.trim().toLowerCase();
+  const listEl = document.getElementById("masterList");
+  const filtered = items
+    .filter(i => {
+      if (masterSelectedCats.size > 0 && !masterSelectedCats.has(i.category)) return false;
+      if (masterSelectedAisles.size > 0 && !masterSelectedAisles.has(String(i.aisle))) return false;
+      if (kw && !`${i.name} ${i.category} ${i.aisle}`.toLowerCase().includes(kw)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const catCmp = (a.category || "").localeCompare(b.category || "", "ja");
+      if (catCmp !== 0) return catCmp;
+      return (parseInt(a.aisle) || 999) - (parseInt(b.aisle) || 999);
+    });
+
+  const countEl = document.getElementById("masterCountLabel");
+  if (countEl) countEl.innerText = `${filtered.length}件表示`;
+
+  listEl.innerHTML = filtered.length === 0
+    ? `<div class="empty-msg">条件に一致する商品がありません</div>`
+    : filtered.map(item => `
+        <div class="master-row">
+          <div class="master-info">
+            <div style="font-size:0.72rem; color:var(--subtext);">
+              <span class="tag-cat">${item.category}</span> ・ 売場 ${item.aisle}
+            </div>
+            <div style="font-weight:700; font-size:0.95rem;">${item.name}</div>
+          </div>
+          <div class="master-price">${Number(item.price) > 0 ? `約${Number(item.price).toLocaleString()}円` : "単価未設定"}</div>
+          <button class="btn-sm" onclick="openEditModal('${item.id}')">編集</button>
+          <button class="btn-sm" onclick="deleteMasterItem('${item.id}')">削除</button>
+        </div>
+      `).join("");
+};
