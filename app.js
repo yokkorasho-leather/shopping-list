@@ -56,7 +56,7 @@ function startRealtimeSync(pageType) {
     if (main) main.style.display = "flex";
 
     const syncEl = document.getElementById("syncStatus");
-    if (syncEl) syncEl.innerText = "☁️ 家族とリアルタイム同期中";
+    if (syncEl) syncEl.innerText = "No shimaenaga No life";
 
     const emailEl = document.getElementById("userEmailDisplay");
     if (emailEl) emailEl.innerText = `ログイン中: ${user.email}`;
