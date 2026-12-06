@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.png?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.png?v=2">
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 
@@ -151,13 +151,48 @@
     </section>
   </main>
 
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h3 id="modalTitle" style="margin:0;">商品の編集</h3>
+      <input type="hidden" id="editId">
+      <label class="field-label">商品名</label>
+      <input type="text" id="editName" placeholder="例：牛乳">
+      <label class="field-label">区分（種類）</label>
+      <select id="editCategory">
+        <option value="医療品">医療品</option>
+        <option value="食料品">食料品</option>
+        <option value="調味料">調味料</option>
+        <option value="日用品">日用品</option>
+        <option value="嗜好品">嗜好品</option>
+      </select>
+      <label class="field-label">売場番号</label>
+      <select id="editAisle">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+      </select>
+      <label class="field-label">参考単価（円・100円単位目安）</label>
+      <input type="number" id="editPrice" step="100" placeholder="例：200">
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn-save" style="flex:1;" onclick="saveMasterItem()">保存する</button>
+        <button id="modalDeleteBtn" class="btn-cancel" style="background:#FDECEC; color:#C0392B; border-color:#F5B7B1;" onclick="deleteFromEditModal()">削除</button>
+        <button class="btn-cancel" onclick="closeEditModal()">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="data.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=32"></script>
   <script>
     initMainPage();
   </script>

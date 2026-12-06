@@ -1268,3 +1268,82 @@ renderDashboard = function() {
     }
   }
 };
+
+// ==========================================
+// いつものリスト長押しでマスタ編集モーダル起動＆削除対応
+// ==========================================
+async function deleteFromEditModal() {
+  const id = document.getElementById("editId")?.value;
+  if (!id) return;
+  if (!confirm("この商品をマスタから削除しますか？")) return;
+  await db.collection("items").doc(String(id)).delete();
+  closeEditModal();
+  showToast("削除しました");
+}
+
+(function initStockLongPressEdit() {
+  const stockEl = document.getElementById("listStock");
+  if (!stockEl) return;
+
+  let pressTimer = null;
+  let startX = 0;
+  let startY = 0;
+  let longPressTriggered = false;
+
+  const clearTimer = () => {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+  };
+
+  stockEl.addEventListener("pointerdown", (e) => {
+    const card = e.target.closest(".item-card");
+    if (!card) return;
+    const onclickAttr = card.getAttribute("onclick") || "";
+    const match = onclickAttr.match(/moveItem\('([^']+)'/);
+    if (!match) return;
+
+    const itemId = match[1];
+    startX = e.clientX;
+    startY = e.clientY;
+    longPressTriggered = false;
+
+    clearTimer();
+    pressTimer = setTimeout(() => {
+      longPressTriggered = true;
+      if (navigator.vibrate) navigator.vibrate(25);
+      const delBtn = document.getElementById("modalDeleteBtn");
+      if (delBtn) delBtn.style.display = "inline-block";
+      openEditModal(itemId);
+    }, 450);
+  });
+
+  stockEl.addEventListener("pointermove", (e) => {
+    if (!pressTimer) return;
+    if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+      clearTimer();
+    }
+  });
+
+  stockEl.addEventListener("pointerup", clearTimer);
+  stockEl.addEventListener("pointercancel", clearTimer);
+  stockEl.addEventListener("scroll", clearTimer, { passive: true });
+
+  // 長押し直後に通常のタップ（買う予定へ移動）が発火するのを防ぐ
+  stockEl.addEventListener("click", (e) => {
+    if (longPressTriggered) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      longPressTriggered = false;
+    }
+  }, true);
+
+  // 背景タップでモーダルを閉じられるようにする
+  const modal = document.getElementById("editModal");
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeEditModal();
+    });
+  }
+})();
