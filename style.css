@@ -835,10 +835,11 @@ body {
   touch-action: pan-y;
 }
 
+
 /* ==========================================
    マスタ画面：上部ボタン＆フィルター固定・リスト部分のみスクロール
    ========================================== */
-body:has(#masterList) .container {
+.master-container {
   display: flex !important;
   flex-direction: column !important;
   height: calc(100dvh - 64px) !important;
@@ -846,12 +847,12 @@ body:has(#masterList) .container {
   padding-bottom: 8px !important;
 }
 
-body:has(#masterList) .btn-add-new,
-body:has(#masterList) .control-panel {
+.master-container .btn-add-new,
+.master-container .control-panel {
   flex-shrink: 0 !important;
 }
 
-body:has(#masterList) #masterList {
+.master-container #masterList {
   flex: 1 !important;
   min-height: 0 !important;
   overflow-y: auto !important;
@@ -863,12 +864,12 @@ body:has(#masterList) #masterList {
   padding-bottom: 12px;
 }
 
-body:has(#masterList) #masterList .master-item {
+.master-container #masterList .master-item {
   scroll-snap-align: start !important;
   touch-action: pan-y;
 }
 
-body:has(#masterList) .settings-box {
+.master-container .settings-box {
   flex-shrink: 0 !important;
   margin-top: 8px !important;
   margin-bottom: 0 !important;
