@@ -765,28 +765,29 @@ body {
   border-bottom: none;
 }
 
+
 /* ==========================================
-   「広く見る」展開時：ページ全体のネイティブ慣性スクロール化
+   「広く見る」展開時＆横スクロールの滑らかな慣性スクロール化
    ========================================== */
-.lane-grid.expanded {
+.h-scroll {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.h-scroll .item-card {
+  scroll-snap-align: none !important;
+}
+
+.stock-expanded #listStock {
   max-height: none !important;
   height: auto !important;
   overflow: visible !important;
   scroll-snap-type: none !important;
 }
 
-.lane-grid.expanded .item-card {
+.stock-expanded #listStock .item-card {
   touch-action: pan-y;
   box-shadow: 0 1px 3px rgba(74, 59, 50, 0.06);
-  transition: transform 0.12s ease-out;
-}
-
-/* 横スクロール時もスナップ引っかかりを無くして慣性スクロールを滑らかにする */
-.lane-grid {
-  scroll-snap-type: none !important;
-  scroll-behavior: auto !important;
-  -webkit-overflow-scrolling: touch;
-}
-.lane-grid .item-card {
-  scroll-snap-align: none !important;
+  transition: none !important;
 }
