@@ -1218,3 +1218,22 @@ renderDashboard = function() {
     });
   }
 };
+
+// ==========================================
+// ドーナツ凡例に金額表示＆重複横棒リスト整理
+// ==========================================
+const _prevRenderDashV14 = renderDashboard;
+renderDashboard = function() {
+  _prevRenderDashV14();
+  const bd = document.getElementById("categoryBreakdown");
+  if (bd) bd.innerHTML = "";
+
+  if (catChartInstance) {
+    const labels = catChartInstance.data.labels || [];
+    const vals = catChartInstance.data.datasets[0]?.data || [];
+    if (labels[0] !== "データなし") {
+      catChartInstance.data.labels = labels.map((l, i) => `${l}（${Number(vals[i] || 0).toLocaleString()}円）`);
+      catChartInstance.update();
+    }
+  }
+};
