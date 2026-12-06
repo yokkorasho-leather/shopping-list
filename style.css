@@ -908,3 +908,20 @@ body {
     font-size: 0.72rem !important;
   }
 }
+
+/* ==========================================
+   ヘッダー（タイトル枠）も下のカード群と同じ幅・丸みの「箱感」に統一
+   ========================================== */
+.app-header {
+  width: calc(100% - 24px) !important;
+  max-width: 600px !important;
+  margin: 10px auto 0 auto !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 8px rgba(74, 59, 50, 0.12) !important;
+}
+
+/* 広く見る・マスタ画面の高さ計算もヘッダーの上マージン（10px）分だけ微調整 */
+.stock-expanded,
+.master-container {
+  height: calc(100dvh - 76px) !important;
+}
