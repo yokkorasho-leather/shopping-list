@@ -1013,3 +1013,24 @@ renderMaster = function() {
         </div>
       `).join("");
 };
+
+// 区分チップの並び順を買い物タブ・マスタタブで完全統一
+renderCategoryChips = function() {
+  const container = document.getElementById("categoryChips");
+  if (container) {
+    const cats = [...new Set(items.map(i => i.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
+    container.innerHTML = cats.map(cat => {
+      const isActive = selectedCategories.has(cat);
+      return `<button class="chip ${isActive ? 'active' : ''}" onclick="toggleCategoryChip('${cat}')">${cat}</button>`;
+    }).join("");
+  }
+  const aisleBox = document.getElementById("aisleChips");
+  if (aisleBox) {
+    const aisles = [...new Set(items.map(i => String(i.aisle)).filter(Boolean))]
+      .sort((a, b) => (parseInt(a) || 999) - (parseInt(b) || 999) || a.localeCompare(b, "ja"));
+    aisleBox.innerHTML = aisles.map(aisle => {
+      const isActive = selectedAisles.has(aisle);
+      return `<button class="chip ${isActive ? 'active' : ''}" onclick="toggleAisleChip('${aisle}')">📍${aisle}</button>`;
+    }).join("");
+  }
+};
