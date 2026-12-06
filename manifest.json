@@ -1,0 +1,15 @@
+{
+  "name": "シマコとお買い物",
+  "short_name": "シマコ買い物",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8F3EC",
+  "theme_color": "#4A3B32",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
