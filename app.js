@@ -612,3 +612,89 @@ function loginWithEmail() {
     document.getElementById("authErrorMsg").innerText = "ログイン失敗: メールアドレスまたはパスワードを確認してください。";
   });
 }
+
+// ==========================================
+// 履歴の個別削除・一括削除（上書き定義）
+// ==========================================
+renderDashboard = function() {
+  const list = getFilteredHistory();
+
+  const totalPrice = list.reduce((sum, r) => sum + (Number(r.total_price) || 0), 0);
+  const totalQty = list.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+  document.getElementById("statTotalPrice").innerText = `${totalPrice.toLocaleString()}円`;
+  document.getElementById("statTotalQty").innerText = `${totalQty}点`;
+  document.getElementById("statRecordCount").innerText = `${list.length}件`;
+
+  const catMap = {};
+  list.forEach(r => {
+    const c = r.category || "未分類";
+    catMap[c] = (catMap[c] || 0) + (Number(r.total_price) || 0);
+  });
+  const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+  const maxCatVal = catEntries[0]?.[1] || 1;
+  document.getElementById("categoryBreakdown").innerHTML = catEntries.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">まだ履歴がありません</div>`
+    : catEntries.map(([cat, val]) => `
+        <div class="bar-row">
+          <div class="bar-label-row">
+            <span>${cat}</span>
+            <span>${val.toLocaleString()}円</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.round((val / maxCatVal) * 100)}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+  const itemMap = {};
+  list.forEach(r => {
+    const key = r.name;
+    if (!itemMap[key]) itemMap[key] = { count: 0, qty: 0 };
+    itemMap[key].count += 1;
+    itemMap[key].qty += (Number(r.qty) || 1);
+  });
+  const top10 = Object.entries(itemMap).sort((a, b) => b[1].qty - a[1].qty).slice(0, 10);
+  document.getElementById("topItemsList").innerHTML = top10.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">まだ履歴がありません</div>`
+    : top10.map(([name, info], idx) => `
+        <div class="rank-row">
+          <span><strong>${idx + 1}位</strong> ${name}</span>
+          <span style="color:var(--caramel); font-weight:700;">合計 ${info.qty}個（${info.count}回）</span>
+        </div>
+      `).join("");
+
+  document.getElementById("historyLogList").innerHTML = list.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">購入完了を長押しするとここに記録されます</div>`
+    : list.slice(0, 50).map(r => `
+        <div class="history-row" style="gap:8px;">
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.7rem; color:var(--subtext);">${r.purchased_at} ・ ${r.category}</div>
+            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.name} ×${r.qty}</div>
+          </div>
+          <div style="font-weight:700; color:var(--espresso); white-space:nowrap;">${(Number(r.total_price) || 0).toLocaleString()}円</div>
+          <button class="btn-sm" style="padding:4px 8px; font-size:0.72rem; color:#C0392B; border-color:#E6B0AA;" onclick="deleteHistoryItem('${r.id}', '${String(r.name).replace(/'/g, "\\'")}')">削除</button>
+        </div>
+      `).join("");
+};
+
+async function deleteHistoryItem(id, name) {
+  if (!confirm(`「${name}」の購入履歴を削除しますか？`)) return;
+  await db.collection("purchase_history").doc(String(id)).delete();
+  showToast("履歴を1件削除しました");
+}
+
+async function deleteFilteredHistory() {
+  const list = getFilteredHistory();
+  if (list.length === 0) return showToast("削除対象の履歴がありません");
+  const monthLabel = document.getElementById("monthFilter")?.selectedOptions[0]?.text || "表示中";
+  if (!confirm(`「${monthLabel}」の履歴（${list.length}件）をすべて削除しますか？\n※この操作は取り消せません。`)) return;
+
+  for (let i = 0; i < list.length; i += 400) {
+    const batch = db.batch();
+    list.slice(i, i + 400).forEach(r => {
+      batch.delete(db.collection("purchase_history").doc(String(r.id)));
+    });
+    await batch.commit();
+  }
+  showToast(`🗑️ ${list.length}件の履歴を一括削除しました`);
+}
