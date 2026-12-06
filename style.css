@@ -25,7 +25,7 @@ body {
 .app-header {
   background: var(--espresso);
   color: #FFFDF9;
-  padding: 10px 14px;
+  padding: 8px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -40,9 +40,10 @@ body {
 }
 
 .shima-icon {
-  width: 42px;
-  height: 42px;
+  width: 50px;
+  height: 50px;
   flex-shrink: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
 }
 
 .app-header h1 {
@@ -194,6 +195,7 @@ body {
 
 .lane-stock {
   background: var(--cream);
+  padding: 12px 10px;
 }
 
 .lane-header {
@@ -215,8 +217,9 @@ body {
   background: white;
   border: 1.5px solid var(--espresso);
   border-radius: 50%;
-  padding: 1px 5px;
-  font-size: 0.7rem;
+  padding: 1px 6px;
+  font-size: 0.72rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .count-badge {
@@ -237,8 +240,19 @@ body {
   overflow-x: auto;
   padding-bottom: 4px;
   scroll-snap-type: x mandatory;
-  min-height: 78px;
+  min-height: 76px;
   align-items: stretch;
+}
+
+.h-scroll-2row {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(68px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: 136px;
+  gap: 9px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  min-height: 152px;
 }
 
 .h-scroll::-webkit-scrollbar {
@@ -246,7 +260,7 @@ body {
 }
 
 .h-scroll::-webkit-scrollbar-thumb {
-  background: rgba(74, 59, 50, 0.2);
+  background: rgba(74, 59, 50, 0.22);
   border-radius: 4px;
 }
 
@@ -256,6 +270,7 @@ body {
   display: flex;
   align-items: center;
   padding: 0 8px;
+  grid-row: span 2;
 }
 
 .item-card {
@@ -271,7 +286,17 @@ body {
   position: relative;
   overflow: hidden;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-x;
   cursor: pointer;
+}
+
+.h-scroll-2row .item-card {
+  flex: none;
+  width: 100%;
+  justify-content: center;
+  padding: 9px 10px;
 }
 
 .lane-plan .item-card {
@@ -285,7 +310,8 @@ body {
 }
 
 .lane-stock .item-card {
-  border: 1.5px dashed #D8CBBF;
+  border: 1.5px solid #E3D6C8;
+  background: #FFFFFF;
 }
 
 .card-meta {
@@ -308,10 +334,14 @@ body {
 }
 
 .card-name {
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.25;
   word-break: break-word;
+}
+
+.lane-plan .card-name,
+.lane-basket .card-name {
   margin-bottom: 6px;
 }
 
@@ -348,8 +378,9 @@ body {
 
 .card-footer-icon {
   text-align: center;
-  font-size: 0.8rem;
-  color: var(--subtext);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sage);
 }
 
 .hold-overlay {
@@ -358,7 +389,7 @@ body {
   bottom: 0;
   height: 100%;
   width: 0%;
-  background: rgba(200, 138, 85, 0.25);
+  background: rgba(200, 138, 85, 0.35);
   pointer-events: none;
 }
 
@@ -376,6 +407,8 @@ body {
   font-weight: 700;
   cursor: pointer;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .btn-complete:disabled {

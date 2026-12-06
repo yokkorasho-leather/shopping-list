@@ -135,7 +135,7 @@ function renderLane(elementId, list, statusType, emptyText) {
       `;
     } else if (statusType === 2) {
       return `
-        <div class="item-card" data-hold-id="${item.id}">
+        <div class="item-card" data-hold-id="${item.id}" oncontextmenu="return false;">
           <div class="hold-overlay"></div>
           <div>
             <div class="card-meta">
@@ -150,14 +150,11 @@ function renderLane(elementId, list, statusType, emptyText) {
     } else {
       return `
         <div class="item-card" onclick="moveItem('${item.id}', 1)">
-          <div>
-            <div class="card-meta">
-              <span class="tag-cat">${item.category}</span>
-              <span class="tag-aisle">📍${item.aisle}</span>
-            </div>
-            <div class="card-name">${item.name}</div>
+          <div class="card-meta">
+            <span class="tag-cat">${item.category}</span>
+            <span class="tag-aisle">📍${item.aisle}</span>
           </div>
-          <div class="card-footer-icon">＋</div>
+          <div class="card-name">${item.name}</div>
         </div>
       `;
     }
@@ -197,24 +194,47 @@ function attachCardHoldEvents() {
     const id = card.getAttribute("data-hold-id");
     const overlay = card.querySelector(".hold-overlay");
     let timer = null;
+    let startX = 0;
+    let startY = 0;
 
-    const start = () => {
-      overlay.style.transition = "width 0.7s linear";
+    const start = (x, y) => {
+      startX = x;
+      startY = y;
+      overlay.style.transition = "width 0.6s linear";
       overlay.style.width = "100%";
-      timer = setTimeout(() => moveItem(id, 0), 700);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        moveItem(id, 0);
+      }, 600);
     };
 
     const cancel = () => {
       clearTimeout(timer);
+      timer = null;
       overlay.style.transition = "none";
       overlay.style.width = "0%";
     };
 
-    card.addEventListener("pointerdown", start);
-    card.addEventListener("pointermove", cancel);
-    card.addEventListener("pointerup", cancel);
-    card.addEventListener("pointerleave", cancel);
-    card.addEventListener("pointercancel", cancel);
+    card.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      start(t.clientX, t.clientY);
+    }, { passive: true });
+
+    card.addEventListener("touchmove", (e) => {
+      const t = e.touches[0];
+      if (Math.abs(t.clientX - startX) > 12 || Math.abs(t.clientY - startY) > 12) {
+        cancel();
+      }
+    }, { passive: true });
+
+    card.addEventListener("touchend", cancel);
+    card.addEventListener("touchcancel", cancel);
+
+    card.addEventListener("mousedown", (e) => {
+      if (e.button === 0) start(e.clientX, e.clientY);
+    });
+    card.addEventListener("mouseup", cancel);
+    card.addEventListener("mouseleave", cancel);
   });
 }
 
@@ -225,25 +245,29 @@ function setupCompleteButtonHold() {
 
   const start = (e) => {
     if (btn.disabled) return;
-    e.preventDefault();
-    fill.style.transition = "width 1.0s linear";
+    if (e.cancelable) e.preventDefault();
+    fill.style.transition = "width 0.9s linear";
     fill.style.width = "100%";
+    clearTimeout(timer);
     timer = setTimeout(() => {
       completePurchase();
       cancel();
-    }, 1000);
+    }, 900);
   };
 
   const cancel = () => {
     clearTimeout(timer);
+    timer = null;
     fill.style.transition = "none";
     fill.style.width = "0%";
   };
 
-  btn.addEventListener("pointerdown", start);
-  btn.addEventListener("pointerup", cancel);
-  btn.addEventListener("pointerleave", cancel);
-  btn.addEventListener("pointercancel", cancel);
+  btn.addEventListener("touchstart", start, { passive: false });
+  btn.addEventListener("touchend", cancel);
+  btn.addEventListener("touchcancel", cancel);
+  btn.addEventListener("mousedown", start);
+  btn.addEventListener("mouseup", cancel);
+  btn.addEventListener("mouseleave", cancel);
 }
 
 function completePurchase() {
