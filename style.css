@@ -997,3 +997,19 @@ body {
 .stock-expanded {
   height: calc(100dvh - 76px) !important;
 }
+
+/* ==========================================
+   編集モーダル：閉じた時に残像が残らないよう即座に非表示化
+   ========================================== */
+#editModal,
+#editModal .modal-content {
+  transition: none !important;
+  animation: none !important;
+}
+
+#editModal:not(.open) {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
