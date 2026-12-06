@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>おうちのお買い物リスト</title>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-left">
+      <svg class="shima-icon" viewBox="0 0 100 100" aria-hidden="true">
+        <ellipse cx="50" cy="54" rx="34" ry="32" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+        <path d="M22 44 Q10 52 18 64 Q26 60 24 48 Z" fill="#8C6D53" stroke="#4A3B32" stroke-width="2.5"/>
+        <path d="M78 44 Q90 52 82 64 Q74 60 76 48 Z" fill="#8C6D53" stroke="#4A3B32" stroke-width="2.5"/>
+        <path d="M32 62 L68 62 L65 84 Q50 88 35 84 Z" fill="#6F4E37" stroke="#4A3B32" stroke-width="2.5"/>
+        <circle cx="40" cy="44" r="3.5" fill="#2C221E"/>
+        <circle cx="60" cy="44" r="3.5" fill="#2C221E"/>
+        <polygon points="47,47 53,47 50,52" fill="#2C221E"/>
+        <ellipse cx="33" cy="50" rx="4" ry="2.5" fill="#FFB7B2" opacity="0.7"/>
+        <ellipse cx="67" cy="50" rx="4" ry="2.5" fill="#FFB7B2" opacity="0.7"/>
+      </svg>
+      <div>
+        <h1>おうちのお買い物リスト</h1>
+        <span class="subtitle">家族のカフェ風リスト</span>
+      </div>
+    </div>
+    <a href="master.html" class="nav-btn">⚙️ マスタ管理</a>
+  </header>
+
+  <main class="main-container">
+    <section class="control-panel">
+      <div class="filter-header">
+        <span class="control-label">区分フィルター（複数選択可）</span>
+        <button id="resetFilterBtn" class="btn-reset" onclick="resetFilters()">リセット ↻</button>
+      </div>
+      <div id="categoryChips" class="chip-container"></div>
+
+      <div class="sub-controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 商品名・売場でさがす" oninput="renderMain()">
+        <div class="sort-toggle" onclick="toggleSort()">
+          <span id="sortLabelCat" class="sort-opt active">区分順</span>
+          <span id="sortLabelAisle" class="sort-opt">売場順</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="lane lane-plan">
+      <div class="lane-header">
+        <div class="lane-title">
+          <span class="mini-shima">・▴・</span> 買う予定リスト
+          <span id="countPlan" class="count-badge">0</span>
+        </div>
+        <span class="lane-hint">タップでカゴへ ➔</span>
+      </div>
+      <div id="listPlan" class="h-scroll"></div>
+    </section>
+
+    <section class="lane lane-basket">
+      <div class="lane-header">
+        <div class="lane-title">
+          🧺 買い物カゴ
+          <span id="countBasket" class="count-badge">0</span>
+        </div>
+        <span class="lane-hint">長押しで未選択に戻す</span>
+      </div>
+      <div id="listBasket" class="h-scroll"></div>
+
+      <button id="completeBtn" class="btn-complete" disabled>
+        <div id="completeProgress" class="progress-fill"></div>
+        <span class="btn-complete-text">・▴・ 長押しで購入完了（履歴へ送信）</span>
+      </button>
+    </section>
+
+    <section class="lane lane-stock">
+      <div class="lane-header">
+        <div class="lane-title">
+          📦 いつものリスト
+          <span id="countStock" class="count-badge">0</span>
+        </div>
+        <span class="lane-hint">タップで買う予定へ ➔</span>
+      </div>
+      <div id="listStock" class="h-scroll"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    initMainPage();
+  </script>
+</body>
+</html>
