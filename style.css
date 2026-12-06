@@ -874,3 +874,37 @@ body {
   margin-top: 8px !important;
   margin-bottom: 0 !important;
 }
+
+/* ==========================================
+   iPhone 16等の狭幅端末（論理幅405px以下）向け1行収まり調整
+   ※ Pixel 10 Pro XL（412px以上）のレイアウトは一切変更しない
+   ========================================== */
+@media (max-width: 405px) {
+  #aisleChips,
+  #masterAisleChips {
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
+    justify-content: space-between;
+  }
+
+  #aisleChips .chip,
+  #masterAisleChips .chip {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 5px 2px !important;
+    font-size: 0.72rem !important;
+    text-align: center;
+    justify-content: center;
+  }
+
+  #categoryChips,
+  #masterCategoryChips {
+    gap: 4px !important;
+  }
+
+  #categoryChips .chip,
+  #masterCategoryChips .chip {
+    padding: 5px 7px !important;
+    font-size: 0.72rem !important;
+  }
+}
