@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>お買い物履歴・分析 - シマコとお買い物</title>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-left">
+      <span style="font-size:1.6rem;">📊</span>
+      <div>
+        <h1>お買い物履歴・分析</h1>
+        <span class="subtitle">記録のふりかえり＆CSV出力</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <a href="master.html" class="nav-btn">⚙️ マスタ</a>
+      <a href="index.html" class="nav-btn">🛒 買い物</a>
+    </div>
+  </header>
+
+  <main class="master-container">
+    <div class="dash-toolbar">
+      <select id="monthFilter" class="month-select" onchange="renderDashboard()">
+        <option value="ALL">すべての期間</option>
+      </select>
+      <button class="btn-add-new" onclick="downloadHistoryCsv()">📥 CSVダウンロード</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">合計参考金額</div>
+        <div id="statTotalPrice" class="summary-val">0円</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">購入点数</div>
+        <div id="statTotalQty" class="summary-val">0点</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">記録件数</div>
+        <div id="statRecordCount" class="summary-val">0件</div>
+      </div>
+    </div>
+
+    <section class="dash-card">
+      <h3 class="dash-title">🥧 区分別の金額内訳</h3>
+      <div id="categoryBreakdown" class="bar-list"></div>
+    </section>
+
+    <section class="dash-card">
+      <h3 class="dash-title">🏆 よく買っている商品 TOP10</h3>
+      <div id="topItemsList" class="rank-list"></div>
+    </section>
+
+    <section class="dash-card">
+      <h3 class="dash-title">📝 購入履歴ログ（最新50件）</h3>
+      <div id="historyLogList" class="history-list"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+  <script>
+    initDashboardPage();
+  </script>
+</body>
+</html>

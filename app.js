@@ -1,24 +1,23 @@
-const STORAGE_KEY = "shima_shopping_items_v1";
-const HISTORY_KEY = "shima_shopping_history_v1";
+const firebaseConfig = {
+  apiKey: "AIzaSyDxSnrP2IM3TnfasEzfp1ffP3FSr-GoU-w",
+  authDomain: "shopping-list-b65c6.firebaseapp.com",
+  projectId: "shopping-list-b65c6",
+  storageBucket: "shopping-list-b65c6.firebasestorage.app",
+  messagingSenderId: "962298369986",
+  appId: "1:962298369986:web:116e71343d44bc2e52a85b"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 
 let items = [];
+let historyRecords = [];
 let selectedCategories = new Set();
 let sortMode = "category";
 let isStockExpanded = false;
-
-function loadItems() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    items = JSON.parse(saved);
-  } else {
-    items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
-    saveItems();
-  }
-}
-
-function saveItems() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-}
+let unsubscribeItems = null;
+let unsubscribeHistory = null;
 
 function showToast(msg) {
   const t = document.getElementById("toast");
@@ -29,11 +28,97 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
+function loginWithGoogle() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(err => {
+    const errEl = document.getElementById("authErrorMsg");
+    if (errEl) errEl.innerText = "ログインエラー: " + err.message;
+  });
+}
+
+function logoutFirebase() {
+  auth.signOut().then(() => location.href = "index.html");
+}
+
+function startRealtimeSync(pageType) {
+  auth.onAuthStateChanged(async (user) => {
+    const gate = document.getElementById("authGate");
+    const main = document.getElementById("mainContainer");
+
+    if (!user) {
+      if (gate) gate.style.display = "flex";
+      if (main) main.style.display = "none";
+      if (pageType !== "main") location.href = "index.html";
+      return;
+    }
+
+    if (gate) gate.style.display = "none";
+    if (main) main.style.display = "flex";
+
+    const syncEl = document.getElementById("syncStatus");
+    if (syncEl) syncEl.innerText = "☁️ 家族とリアルタイム同期中";
+
+    const emailEl = document.getElementById("userEmailDisplay");
+    if (emailEl) emailEl.innerText = `ログイン中: ${user.email}`;
+
+    if (unsubscribeItems) unsubscribeItems();
+    unsubscribeItems = db.collection("items").onSnapshot(async (snapshot) => {
+      if (snapshot.empty) {
+        await uploadInitial125ToCloud(true);
+        return;
+      }
+      items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      if (pageType === "main") {
+        renderCategoryChips();
+        renderMain();
+      } else if (pageType === "master") {
+        renderMaster();
+      }
+    }, (error) => {
+      console.error(error);
+      if (gate) gate.style.display = "flex";
+      if (main) main.style.display = "none";
+      const errEl = document.getElementById("authErrorMsg");
+      if (errEl) errEl.innerText = "アクセス権限がありません。許可されたGoogleアカウントでログインしてください。";
+      auth.signOut();
+    });
+
+    if (pageType === "dashboard") {
+      if (unsubscribeHistory) unsubscribeHistory();
+      unsubscribeHistory = db.collection("purchase_history")
+        .orderBy("created_at", "desc")
+        .onSnapshot((snapshot) => {
+          historyRecords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          populateMonthFilter();
+          renderDashboard();
+        });
+    }
+  });
+}
+
+async function uploadInitial125ToCloud(isAuto = false) {
+  if (!isAuto && !confirm("初期125件の商品マスタをクラウドへ登録しますか？")) return;
+  showToast("クラウドへ商品データを準備中...");
+  const batch = db.batch();
+  INITIAL_ITEMS.forEach(item => {
+    const ref = db.collection("items").doc(String(item.id));
+    batch.set(ref, {
+      category: item.category,
+      name: item.name,
+      aisle: String(item.aisle),
+      status: 0,
+      qty: 1,
+      price: Number(item.price) || 0,
+      last_purchased_at: ""
+    });
+  });
+  await batch.commit();
+  showToast("125件の登録が完了しました！");
+}
+
 function initMainPage() {
-  loadItems();
-  renderCategoryChips();
-  renderMain();
   setupCompleteButtonHold();
+  startRealtimeSync("main");
 }
 
 function toggleStockExpand() {
@@ -46,6 +131,7 @@ function toggleStockExpand() {
 
 function renderCategoryChips() {
   const container = document.getElementById("categoryChips");
+  if (!container) return;
   const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
   container.innerHTML = cats.map(cat => {
     const isActive = selectedCategories.has(cat);
@@ -177,14 +263,16 @@ function renderLane(elementId, list, statusType, emptyText) {
 function moveItem(id, nextStatus) {
   const item = items.find(i => String(i.id) === String(id));
   if (!item) return;
-  item.status = nextStatus;
-  if (nextStatus === 1 && !item.qty) item.qty = 1;
-  saveItems();
-  renderMain();
+  const nextQty = (nextStatus === 1 && !item.qty) ? 1 : (item.qty || 1);
 
   if (nextStatus === 1) showToast(`「${item.name}」を買う予定に入れました`);
   if (nextStatus === 2) showToast(`🧺「${item.name}」をカゴに入れました`);
   if (nextStatus === 0) showToast(`「${item.name}」を未選択に戻しました`);
+
+  db.collection("items").doc(String(id)).update({
+    status: nextStatus,
+    qty: nextQty
+  });
 }
 
 function changeQty(id, delta) {
@@ -192,12 +280,10 @@ function changeQty(id, delta) {
   if (!item) return;
   const nextQty = (Number(item.qty) || 1) + delta;
   if (nextQty <= 0) {
-    item.qty = 1;
-    moveItem(id, 0);
+    db.collection("items").doc(String(id)).update({ status: 0, qty: 1 });
+    showToast(`「${item.name}」を未選択に戻しました`);
   } else {
-    item.qty = nextQty;
-    saveItems();
-    renderMain();
+    db.collection("items").doc(String(id)).update({ qty: nextQty });
   }
 }
 
@@ -253,6 +339,7 @@ function attachCardHoldEvents() {
 function setupCompleteButtonHold() {
   const btn = document.getElementById("completeBtn");
   const fill = document.getElementById("completeProgress");
+  if (!btn || !fill) return;
   let timer = null;
 
   const start = (e) => {
@@ -282,46 +369,56 @@ function setupCompleteButtonHold() {
   btn.addEventListener("mouseleave", cancel);
 }
 
-function completePurchase() {
+async function completePurchase() {
   const boughtItems = items.filter(i => Number(i.status) === 2);
   if (boughtItems.length === 0) return;
 
-  const today = new Date().toLocaleDateString("ja-JP");
-  const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const dateStr = `${y}-${m}-${d}`;
+  const monthStr = `${y}-${m}`;
 
+  const batch = db.batch();
   boughtItems.forEach(item => {
     const qty = Number(item.qty) || 1;
     const unitPrice = Number(item.price) || 0;
-    history.push({
-      purchased_at: today,
+
+    const histRef = db.collection("purchase_history").doc();
+    batch.set(histRef, {
+      purchased_at: dateStr,
+      year_month: monthStr,
       category: item.category,
       name: item.name,
       qty: qty,
       unit_price: unitPrice,
-      total_price: qty * unitPrice
+      total_price: qty * unitPrice,
+      created_at: firebase.firestore.FieldValue.serverTimestamp()
     });
-    item.status = 0;
-    item.qty = 1;
-    item.last_purchased_at = today;
+
+    const itemRef = db.collection("items").doc(String(item.id));
+    batch.update(itemRef, {
+      status: 0,
+      qty: 1,
+      last_purchased_at: dateStr
+    });
   });
 
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-  saveItems();
-  renderMain();
-  showToast(`🎉 ${boughtItems.length}点の購入を記録しました！`);
+  await batch.commit();
+  showToast(`🎉 ${boughtItems.length}点の購入をクラウドに記録しました！`);
 }
 
 function initMasterPage() {
-  loadItems();
-  document.getElementById("gasUrlInput").value = localStorage.getItem("shima_gas_url") || "";
-  document.getElementById("gasTokenInput").value = localStorage.getItem("shima_gas_token") || "";
-  renderMaster();
+  startRealtimeSync("master");
 }
 
 function renderMaster() {
   const kw = document.getElementById("masterSearch").value.trim().toLowerCase();
   const listEl = document.getElementById("masterList");
-  const filtered = items.filter(i => `${i.name} ${i.category} ${i.aisle}`.toLowerCase().includes(kw));
+  const filtered = items
+    .filter(i => `${i.name} ${i.category} ${i.aisle}`.toLowerCase().includes(kw))
+    .sort((a, b) => (a.category || "").localeCompare(b.category || "", "ja"));
 
   listEl.innerHTML = filtered.map(item => `
     <div class="master-row">
@@ -347,7 +444,7 @@ function openEditModal(id = null) {
     document.getElementById("editName").value = item.name;
     document.getElementById("editCategory").value = item.category;
     document.getElementById("editAisle").value = item.aisle;
-    document.getElementById("editPrice").value = item.price;
+    document.getElementById("editPrice").value = item.price || "";
   } else {
     document.getElementById("modalTitle").innerText = "新規商品の追加";
     document.getElementById("editId").value = "";
@@ -362,24 +459,20 @@ function closeEditModal() {
   document.getElementById("editModal").classList.remove("open");
 }
 
-function saveMasterItem() {
+async function saveMasterItem() {
   const id = document.getElementById("editId").value;
   const name = document.getElementById("editName").value.trim();
   if (!name) return alert("商品名を入力してください");
 
   const category = document.getElementById("editCategory").value.trim() || "未分類";
   const aisle = document.getElementById("editAisle").value.trim() || "9";
-  const price = document.getElementById("editPrice").value;
+  const price = Number(document.getElementById("editPrice").value) || 0;
 
   if (id) {
-    const item = items.find(i => String(i.id) === String(id));
-    item.name = name;
-    item.category = category;
-    item.aisle = aisle;
-    item.price = price;
+    await db.collection("items").doc(String(id)).update({ name, category, aisle, price });
   } else {
-    items.unshift({
-      id: String(Date.now()),
+    const newId = String(Date.now());
+    await db.collection("items").doc(newId).set({
       category,
       name,
       aisle,
@@ -390,30 +483,120 @@ function saveMasterItem() {
     });
   }
 
-  saveItems();
   closeEditModal();
-  renderMaster();
-  showToast("保存しました！");
+  showToast("クラウドに保存しました！");
 }
 
-function deleteMasterItem(id) {
+async function deleteMasterItem(id) {
   if (!confirm("この商品を削除しますか？")) return;
-  items = items.filter(i => String(i.id) !== String(id));
-  saveItems();
-  renderMaster();
+  await db.collection("items").doc(String(id)).delete();
   showToast("削除しました");
 }
 
-function saveGasSettings() {
-  localStorage.setItem("shima_gas_url", document.getElementById("gasUrlInput").value.trim());
-  localStorage.setItem("shima_gas_token", document.getElementById("gasTokenInput").value.trim());
-  showToast("連携設定を保存しました");
+function initDashboardPage() {
+  startRealtimeSync("dashboard");
 }
 
-function resetToInitial125() {
-  if (!confirm("現在の編集内容をリセットして、Notionの初期125件に戻しますか？")) return;
-  items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
-  saveItems();
-  renderMaster();
-  showToast("初期125件に戻しました");
+function populateMonthFilter() {
+  const select = document.getElementById("monthFilter");
+  if (!select) return;
+  const currentVal = select.value;
+  const months = [...new Set(historyRecords.map(r => r.year_month).filter(Boolean))];
+  select.innerHTML = `<option value="ALL">すべての期間</option>` +
+    months.map(m => `<option value="${m}">${m.replace("-", "年")}月</option>`).join("");
+  if ([...select.options].some(o => o.value === currentVal)) {
+    select.value = currentVal;
+  }
+}
+
+function getFilteredHistory() {
+  const monthVal = document.getElementById("monthFilter")?.value || "ALL";
+  if (monthVal === "ALL") return historyRecords;
+  return historyRecords.filter(r => r.year_month === monthVal);
+}
+
+function renderDashboard() {
+  const list = getFilteredHistory();
+
+  const totalPrice = list.reduce((sum, r) => sum + (Number(r.total_price) || 0), 0);
+  const totalQty = list.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+  document.getElementById("statTotalPrice").innerText = `${totalPrice.toLocaleString()}円`;
+  document.getElementById("statTotalQty").innerText = `${totalQty}点`;
+  document.getElementById("statRecordCount").innerText = `${list.length}件`;
+
+  const catMap = {};
+  list.forEach(r => {
+    const c = r.category || "未分類";
+    catMap[c] = (catMap[c] || 0) + (Number(r.total_price) || 0);
+  });
+  const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+  const maxCatVal = catEntries[0]?.[1] || 1;
+  document.getElementById("categoryBreakdown").innerHTML = catEntries.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">まだ履歴がありません</div>`
+    : catEntries.map(([cat, val]) => `
+        <div class="bar-row">
+          <div class="bar-label-row">
+            <span>${cat}</span>
+            <span>${val.toLocaleString()}円</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.round((val / maxCatVal) * 100)}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+  const itemMap = {};
+  list.forEach(r => {
+    const key = r.name;
+    if (!itemMap[key]) itemMap[key] = { count: 0, qty: 0 };
+    itemMap[key].count += 1;
+    itemMap[key].qty += (Number(r.qty) || 1);
+  });
+  const top10 = Object.entries(itemMap).sort((a, b) => b[1].qty - a[1].qty).slice(0, 10);
+  document.getElementById("topItemsList").innerHTML = top10.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">まだ履歴がありません</div>`
+    : top10.map(([name, info], idx) => `
+        <div class="rank-row">
+          <span><strong>${idx + 1}位</strong> ${name}</span>
+          <span style="color:var(--caramel); font-weight:700;">合計 ${info.qty}個（${info.count}回）</span>
+        </div>
+      `).join("");
+
+  document.getElementById("historyLogList").innerHTML = list.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">購入完了を長押しするとここに記録されます</div>`
+    : list.slice(0, 50).map(r => `
+        <div class="history-row">
+          <div>
+            <div style="font-size:0.7rem; color:var(--subtext);">${r.purchased_at} ・ ${r.category}</div>
+            <div style="font-weight:700;">${r.name} ×${r.qty}</div>
+          </div>
+          <div style="font-weight:700; color:var(--espresso);">${(Number(r.total_price) || 0).toLocaleString()}円</div>
+        </div>
+      `).join("");
+}
+
+function downloadHistoryCsv() {
+  const list = getFilteredHistory();
+  if (list.length === 0) return showToast("出力する履歴データがまだありません");
+
+  const header = ["購入日", "年月", "区分", "商品名", "数量", "参考単価", "参考小計"];
+  const rows = list.map(r => [
+    r.purchased_at,
+    r.year_month,
+    r.category,
+    `"${String(r.name).replace(/"/g, '""')}"`,
+    r.qty,
+    r.unit_price,
+    r.total_price
+  ].join(","));
+
+  const csvContent = "\uFEFF" + [header.join(","), ...rows].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `shimako_shopping_history_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("📥 CSVをダウンロードしました！");
 }

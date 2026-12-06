@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>シマコとお買い物</title>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -30,13 +30,31 @@
       </svg>
       <div>
         <h1>シマコとお買い物</h1>
-        <span class="subtitle">No shimaenaga No life</span>
+        <span id="syncStatus" class="subtitle">No shimaenaga No life</span>
       </div>
     </div>
-    <a href="master.html" class="nav-btn">⚙️ マスタ管理</a>
+    <div style="display:flex; gap:6px;">
+      <a href="dashboard.html" class="nav-btn">📊 履歴</a>
+      <a href="master.html" class="nav-btn">⚙️ マスタ</a>
+    </div>
   </header>
 
-  <main id="mainContainer" class="main-container">
+  <!-- 家族専用ログインオーバーレイ -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div style="font-size:2.4rem; margin-bottom:6px;">・▴・</div>
+      <h2 style="margin:0 0 6px; font-size:1.1rem;">シマコとお買い物</h2>
+      <p style="font-size:0.82rem; color:var(--subtext); margin:0 0 16px;">
+        家族とリアルタイム同期するため、許可されたGoogleアカウントでログインしてください。
+      </p>
+      <button class="btn-save" style="width:100%; font-size:0.95rem;" onclick="loginWithGoogle()">
+        Googleアカウントでログイン
+      </button>
+      <p id="authErrorMsg" style="font-size:0.78rem; color:#C0392B; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <main id="mainContainer" class="main-container" style="display:none;">
     <section class="control-panel">
       <div class="filter-header">
         <span class="control-label">区分フィルター（複数選択可）</span>
@@ -115,8 +133,11 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
   <script>
     initMainPage();
   </script>

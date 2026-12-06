@@ -644,3 +644,123 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* ログインゲート＆ダッシュボード用スタイル */
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  background: rgba(248, 243, 236, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 300;
+}
+
+.auth-card {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 24px 20px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(74, 59, 50, 0.12);
+}
+
+.dash-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.month-select {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  color: var(--espresso);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.summary-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.summary-label {
+  font-size: 0.72rem;
+  color: var(--subtext);
+  margin-bottom: 4px;
+}
+
+.summary-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--espresso);
+}
+
+.dash-card {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.dash-title {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+}
+
+.bar-row {
+  margin-bottom: 8px;
+}
+
+.bar-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.bar-track {
+  height: 10px;
+  background: #EFE7DD;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--caramel);
+  border-radius: 6px;
+}
+
+.rank-row, .history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.84rem;
+}
+
+.rank-row:last-child, .history-row:last-child {
+  border-bottom: none;
+}
