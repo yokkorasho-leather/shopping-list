@@ -926,8 +926,9 @@ body {
   height: calc(100dvh - 76px) !important;
 }
 
+
 /* ==========================================
-   ヘッダーの色味を優しいカフェラテ調に＆全画面で高さ完全統一
+   ヘッダーの色味をキャラメル・モカ調に＆全画面で高さ完全統一
    ========================================== */
 .app-header {
   height: 64px !important;
@@ -938,22 +939,23 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  background: linear-gradient(135deg, #F3EAE0 0%, #E8DBC9 100%) !important;
-  border: 1px solid #DFD0BC !important;
-  box-shadow: 0 2px 6px rgba(74, 59, 50, 0.06) !important;
-  color: #4A3B32 !important;
+  background: linear-gradient(135deg, #9C7248 0%, #825B36 100%) !important;
+  border: 1px solid #75502E !important;
+  box-shadow: 0 3px 8px rgba(74, 59, 50, 0.14) !important;
+  color: #FFFDF9 !important;
 }
 
 .app-header h1 {
-  color: #4A3B32 !important;
+  color: #FFFDF9 !important;
   font-size: 1.02rem !important;
   line-height: 1.2 !important;
   margin: 0 !important;
+  text-shadow: 0 1px 2px rgba(58, 39, 22, 0.25);
 }
 
 .app-header .subtitle {
-  background: rgba(255, 253, 249, 0.75) !important;
-  color: #7A6658 !important;
+  background: rgba(58, 39, 22, 0.28) !important;
+  color: #FDF7F0 !important;
   font-size: 0.68rem !important;
   line-height: 1.2 !important;
   padding: 2px 7px !important;
@@ -987,9 +989,9 @@ body {
 
 .app-header .nav-btn {
   background: #FFFDF9 !important;
-  color: #4A3B32 !important;
-  border: 1px solid #DFD0BC !important;
-  box-shadow: 0 1px 2px rgba(74, 59, 50, 0.05) !important;
+  color: #5C432B !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 1px 3px rgba(58, 39, 22, 0.15) !important;
 }
 
 /* ヘッダー高さ64px＋上余白10px＝74pxに合わせてスクロール領域をピタッと計算 */
