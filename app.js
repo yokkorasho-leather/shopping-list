@@ -698,3 +698,85 @@ async function deleteFilteredHistory() {
   }
   showToast(`🗑️ ${list.length}件の履歴を一括削除しました`);
 }
+
+// ==========================================
+// マスタ管理画面の区分＆売場フィルター
+// ==========================================
+let masterSelectedCats = new Set();
+let masterSelectedAisles = new Set();
+
+function renderMasterFilterChips() {
+  const catBox = document.getElementById("masterCategoryChips");
+  const aisleBox = document.getElementById("masterAisleChips");
+  if (!catBox || !aisleBox) return;
+
+  const cats = [...new Set(items.map(i => i.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
+  catBox.innerHTML = cats.map(cat => {
+    const active = masterSelectedCats.has(cat);
+    return `<button class="chip ${active ? 'active' : ''}" onclick="toggleMasterCat('${cat}')">${cat}</button>`;
+  }).join("");
+
+  const aisles = [...new Set(items.map(i => String(i.aisle)).filter(Boolean))]
+    .sort((a, b) => (parseInt(a) || 999) - (parseInt(b) || 999) || a.localeCompare(b, "ja"));
+  aisleBox.innerHTML = aisles.map(aisle => {
+    const active = masterSelectedAisles.has(aisle);
+    return `<button class="chip ${active ? 'active' : ''}" onclick="toggleMasterAisle('${aisle}')">📍${aisle}</button>`;
+  }).join("");
+}
+
+function toggleMasterCat(cat) {
+  if (masterSelectedCats.has(cat)) masterSelectedCats.delete(cat);
+  else masterSelectedCats.add(cat);
+  renderMaster();
+}
+
+function toggleMasterAisle(aisle) {
+  if (masterSelectedAisles.has(aisle)) masterSelectedAisles.delete(aisle);
+  else masterSelectedAisles.add(aisle);
+  renderMaster();
+}
+
+function resetMasterFilters() {
+  masterSelectedCats.clear();
+  masterSelectedAisles.clear();
+  const s = document.getElementById("masterSearch");
+  if (s) s.value = "";
+  renderMaster();
+}
+
+renderMaster = function() {
+  renderMasterFilterChips();
+  const kw = document.getElementById("masterSearch").value.trim().toLowerCase();
+  const listEl = document.getElementById("masterList");
+  const filtered = items
+    .filter(i => {
+      if (masterSelectedCats.size > 0 && !masterSelectedCats.has(i.category)) return false;
+      if (masterSelectedAisles.size > 0 && !masterSelectedAisles.has(String(i.aisle))) return false;
+      if (kw && !`${i.name} ${i.category} ${i.aisle}`.toLowerCase().includes(kw)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const catCmp = (a.category || "").localeCompare(b.category || "", "ja");
+      if (catCmp !== 0) return catCmp;
+      return (parseInt(a.aisle) || 999) - (parseInt(b.aisle) || 999);
+    });
+
+  const countEl = document.getElementById("masterCountLabel");
+  if (countEl) countEl.innerText = `${filtered.length}件表示`;
+
+  listEl.innerHTML = filtered.length === 0
+    ? `<div class="empty-msg">条件に一致する商品がありません</div>`
+    : filtered.map(item => `
+        <div class="master-row">
+          <div class="master-info">
+            <div style="font-size:0.72rem; color:var(--subtext);">
+              <span class="tag-cat">${item.category}</span> ・ 売場 ${item.aisle}
+            </div>
+            <div style="font-weight:700; font-size:0.95rem;">${item.name}</div>
+          </div>
+          <div class="master-price">${item.price ? `約${item.price}円` : "単価未設定"}</div>
+          <button class="btn-sm" onclick="openEditModal('${item.id}')">編集</button>
+          <button class="btn-sm" onclick="deleteMasterItem('${item.id}')">削除</button>
+        </div>
+      `).join("");
+};
