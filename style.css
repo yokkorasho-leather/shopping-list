@@ -839,10 +839,10 @@ body {
 /* ==========================================
    マスタ画面：上部ボタン＆フィルター固定・リスト部分のみスクロール
    ========================================== */
-.master-container {
+.master-container:has(#masterList) {
   display: flex !important;
   flex-direction: column !important;
-  height: calc(100dvh - 64px) !important;
+  height: calc(100dvh - 76px) !important;
   overflow: hidden !important;
   padding-bottom: 8px !important;
 }
@@ -921,8 +921,7 @@ body {
 }
 
 /* 広く見る・マスタ画面の高さ計算もヘッダーの上マージン（10px）分だけ微調整 */
-.stock-expanded,
-.master-container {
+.stock-expanded {
   height: calc(100dvh - 76px) !important;
 }
 
@@ -995,7 +994,6 @@ body {
 }
 
 /* ヘッダー高さ64px＋上余白10px＝74pxに合わせてスクロール領域をピタッと計算 */
-.stock-expanded,
-.master-container {
+.stock-expanded {
   height: calc(100dvh - 76px) !important;
 }
