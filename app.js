@@ -890,3 +890,126 @@ renderMaster = function() {
         </div>
       `).join("");
 };
+
+// ==========================================
+// 買い物タブ売場フィルタ＆マスタタブ並び替え統一
+// ==========================================
+let selectedAisles = new Set();
+let masterSortMode = "category";
+
+const _prevRenderCategoryChips = renderCategoryChips;
+renderCategoryChips = function() {
+  _prevRenderCategoryChips();
+  const aisleBox = document.getElementById("aisleChips");
+  if (!aisleBox) return;
+  const aisles = [...new Set(items.map(i => String(i.aisle)).filter(Boolean))]
+    .sort((a, b) => (parseInt(a) || 999) - (parseInt(b) || 999) || a.localeCompare(b, "ja"));
+  aisleBox.innerHTML = aisles.map(aisle => {
+    const isActive = selectedAisles.has(aisle);
+    return `<button class="chip ${isActive ? 'active' : ''}" onclick="toggleAisleChip('${aisle}')">📍${aisle}</button>`;
+  }).join("");
+};
+
+function toggleAisleChip(aisle) {
+  if (selectedAisles.has(aisle)) selectedAisles.delete(aisle);
+  else selectedAisles.add(aisle);
+  renderCategoryChips();
+  renderMain();
+}
+
+resetFilters = function() {
+  selectedCategories.clear();
+  selectedAisles.clear();
+  document.getElementById("searchInput").value = "";
+  renderCategoryChips();
+  renderMain();
+};
+
+renderMain = function() {
+  const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  const filtered = items.filter(item => {
+    if (selectedCategories.size > 0 && !selectedCategories.has(item.category)) return false;
+    if (selectedAisles.size > 0 && !selectedAisles.has(String(item.aisle))) return false;
+    if (keyword && !`${item.name} ${item.category} ${item.aisle}`.toLowerCase().includes(keyword)) return false;
+    return true;
+  });
+
+  const planItems = sortItems(filtered.filter(i => Number(i.status) === 1));
+  const basketItems = sortItems(filtered.filter(i => Number(i.status) === 2));
+  const stockItems = sortItems(filtered.filter(i => Number(i.status) === 0));
+
+  document.getElementById("countPlan").innerText = planItems.length;
+  document.getElementById("countBasket").innerText = basketItems.length;
+  document.getElementById("countStock").innerText = stockItems.length;
+
+  renderLane("listPlan", planItems, 1, "買う予定の商品はまだありません");
+  renderLane("listBasket", basketItems, 2, "カゴに入れた商品がここに並びます");
+  renderLane("listStock", stockItems, 0, "該当する商品がありません");
+
+  const totalBasketCount = items.filter(i => Number(i.status) === 2).length;
+  document.getElementById("completeBtn").disabled = totalBasketCount === 0;
+
+  const planTotal = items
+    .filter(i => Number(i.status) === 1)
+    .reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+  const basketTotal = items
+    .filter(i => Number(i.status) === 2)
+    .reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+
+  const sumPlanEl = document.getElementById("sumPlan");
+  const sumBasketEl = document.getElementById("sumBasket");
+  if (sumPlanEl) sumPlanEl.innerText = planTotal > 0 ? `（約${planTotal.toLocaleString()}円）` : "";
+  if (sumBasketEl) sumBasketEl.innerText = basketTotal > 0 ? `（約${basketTotal.toLocaleString()}円）` : "";
+};
+
+function toggleMasterSort() {
+  masterSortMode = masterSortMode === "category" ? "aisle" : "category";
+  document.getElementById("masterSortCat").classList.toggle("active", masterSortMode === "category");
+  document.getElementById("masterSortAisle").classList.toggle("active", masterSortMode === "aisle");
+  renderMaster();
+}
+
+renderMaster = function() {
+  renderMasterFilterChips();
+  const kw = document.getElementById("masterSearch").value.trim().toLowerCase();
+  const listEl = document.getElementById("masterList");
+  const filtered = items
+    .filter(i => {
+      if (masterSelectedCats.size > 0 && !masterSelectedCats.has(i.category)) return false;
+      if (masterSelectedAisles.size > 0 && !masterSelectedAisles.has(String(i.aisle))) return false;
+      if (kw && !`${i.name} ${i.category} ${i.aisle}`.toLowerCase().includes(kw)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (masterSortMode === "aisle") {
+        const aNum = parseInt(a.aisle) || 999;
+        const bNum = parseInt(b.aisle) || 999;
+        if (aNum !== bNum) return aNum - bNum;
+        return a.name.localeCompare(b.name, "ja");
+      } else {
+        const catCmp = (a.category || "").localeCompare(b.category || "", "ja");
+        if (catCmp !== 0) return catCmp;
+        return (parseInt(a.aisle) || 999) - (parseInt(b.aisle) || 999);
+      }
+    });
+
+  const countEl = document.getElementById("masterCountLabel");
+  if (countEl) countEl.innerText = `${filtered.length}件表示`;
+
+  listEl.innerHTML = filtered.length === 0
+    ? `<div class="empty-msg">条件に一致する商品がありません</div>`
+    : filtered.map(item => `
+        <div class="master-row">
+          <div class="master-info">
+            <div style="font-size:0.72rem; color:var(--subtext);">
+              <span class="tag-cat">${item.category}</span> ・ 売場 ${item.aisle}
+            </div>
+            <div style="font-weight:700; font-size:0.95rem;">${item.name}</div>
+          </div>
+          <div class="master-price">${Number(item.price) > 0 ? `約${Number(item.price).toLocaleString()}円` : "単価未設定"}</div>
+          <button class="btn-sm" onclick="openEditModal('${item.id}')">編集</button>
+          <button class="btn-sm" onclick="deleteMasterItem('${item.id}')">削除</button>
+        </div>
+      `).join("");
+};

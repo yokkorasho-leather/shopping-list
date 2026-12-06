@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.png?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.png?v=2">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -74,7 +74,11 @@
         <span class="control-label">区分フィルター（複数選択可）</span>
         <button id="resetFilterBtn" class="btn-reset" onclick="resetFilters()">リセット ↻</button>
       </div>
-      <div id="categoryChips" class="chip-container"></div>
+      <div id="categoryChips" class="chip-container" style="margin-bottom:8px;"></div>
+      <div class="filter-header">
+        <span class="control-label">売場フィルター（複数選択可）</span>
+      </div>
+      <div id="aisleChips" class="chip-container"></div>
 
       <div class="sub-controls">
         <input type="text" id="searchInput" class="search-input" placeholder="🔍 商品名・売場でさがす" oninput="renderMain()">
@@ -152,8 +156,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="data.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
   <script>
     initMainPage();
   </script>

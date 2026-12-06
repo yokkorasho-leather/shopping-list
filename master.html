@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.png?v=2" type="image/png">
   <link rel="apple-touch-icon" href="icon.png?v=2">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
 
   <main class="master-container">
     <div class="master-toolbar">
-      <input type="text" id="masterSearch" class="search-input" placeholder="🔍 商品名で検索..." oninput="renderMaster()">
+      <input type="text" id="masterSearch" class="search-input" placeholder="🔍 商品名・売場で検索..." oninput="renderMaster()">
       <button class="btn-add-new" onclick="openEditModal()">＋ 新規追加</button>
     </div>
 
@@ -44,6 +44,13 @@
         <span id="masterCountLabel" style="font-size:0.75rem; font-weight:700; color:var(--caramel);">0件</span>
       </div>
       <div id="masterAisleChips" class="chip-container"></div>
+
+      <div class="sub-controls" style="margin-top:8px; justify-content:flex-end;">
+        <div class="sort-toggle" onclick="toggleMasterSort()">
+          <span id="masterSortCat" class="sort-opt active">区分順</span>
+          <span id="masterSortAisle" class="sort-opt">売場順</span>
+        </div>
+      </div>
     </section>
 
     <div id="masterList" class="master-list"></div>
@@ -86,8 +93,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="data.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
   <script>
     initMasterPage();
   </script>
