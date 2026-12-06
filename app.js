@@ -1347,3 +1347,39 @@ async function deleteFromEditModal() {
     });
   }
 })();
+
+// ==========================================
+// Android Chrome / PWA のGPU合成レイヤー残像（0.5秒遅延）強制クリア
+// ==========================================
+function forceRepaintFlush() {
+  requestAnimationFrame(() => {
+    document.body.style.transform = "translateZ(0)";
+    requestAnimationFrame(() => {
+      document.body.style.transform = "";
+    });
+  });
+}
+
+if (typeof closeEditModal === "function") {
+  const _origCloseEditModal = closeEditModal;
+  closeEditModal = function() {
+    _origCloseEditModal();
+    forceRepaintFlush();
+  };
+}
+
+if (typeof renderMain === "function") {
+  const _origRenderMainForRepaint = renderMain;
+  renderMain = function() {
+    _origRenderMainForRepaint();
+    forceRepaintFlush();
+  };
+}
+
+if (typeof renderMaster === "function") {
+  const _origRenderMasterForRepaint = renderMaster;
+  renderMaster = function() {
+    _origRenderMasterForRepaint();
+    forceRepaintFlush();
+  };
+}
