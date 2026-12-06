@@ -1034,3 +1034,187 @@ renderCategoryChips = function() {
     }).join("");
   }
 };
+
+// ==========================================
+// ダッシュボード区分フィルター＆積み上げ棒グラフ
+// ==========================================
+let dashSelectedCats = new Set();
+
+const CAT_COLOR_MAP = {
+  "医療品": "#8FA8BE",
+  "食料品": "#C88A55",
+  "調味料": "#E2B86B",
+  "日用品": "#7B9E87",
+  "嗜好品": "#D99B82"
+};
+
+function getCategoryColor(cat, fallbackIdx = 0) {
+  if (CAT_COLOR_MAP[cat]) return CAT_COLOR_MAP[cat];
+  const extras = ["#B594B6", "#9C7A5B", "#A3B899"];
+  return extras[fallbackIdx % extras.length];
+}
+
+function renderDashCategoryChips() {
+  const box = document.getElementById("dashCategoryChips");
+  if (!box) return;
+  const cats = [...new Set(historyRecords.map(r => r.category).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "ja"));
+  box.innerHTML = cats.length === 0
+    ? `<span style="font-size:0.75rem; color:var(--subtext);">履歴が追加されると区分が表示されます</span>`
+    : cats.map(cat => {
+        const active = dashSelectedCats.has(cat);
+        return `<button class="chip ${active ? 'active' : ''}" onclick="toggleDashCat('${cat}')">${cat}</button>`;
+      }).join("");
+}
+
+function toggleDashCat(cat) {
+  if (dashSelectedCats.has(cat)) dashSelectedCats.delete(cat);
+  else dashSelectedCats.add(cat);
+  renderDashboard();
+}
+
+function resetDashCategoryFilter() {
+  dashSelectedCats.clear();
+  renderDashboard();
+}
+
+getFilteredHistory = function() {
+  const monthVal = document.getElementById("monthFilter")?.value || "ALL";
+  return historyRecords.filter(r => {
+    if (monthVal !== "ALL" && r.year_month !== monthVal) return false;
+    if (dashSelectedCats.size > 0 && !dashSelectedCats.has(r.category)) return false;
+    return true;
+  });
+};
+
+renderDashboard = function() {
+  renderDashCategoryChips();
+  const list = getFilteredHistory();
+
+  const totalPrice = list.reduce((sum, r) => sum + (Number(r.total_price) || 0), 0);
+  const totalQty = list.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
+  document.getElementById("statTotalPrice").innerText = `${totalPrice.toLocaleString()}円`;
+  document.getElementById("statTotalQty").innerText = `${totalQty}点`;
+  document.getElementById("statRecordCount").innerText = `${list.length}件`;
+
+  const catMap = {};
+  list.forEach(r => {
+    const c = r.category || "未分類";
+    catMap[c] = (catMap[c] || 0) + (Number(r.total_price) || 0);
+  });
+  const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+  const maxCatVal = catEntries[0]?.[1] || 1;
+  document.getElementById("categoryBreakdown").innerHTML = catEntries.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">該当する履歴がありません</div>`
+    : catEntries.map(([cat, val]) => `
+        <div class="bar-row">
+          <div class="bar-label-row">
+            <span>${cat}</span>
+            <span>${val.toLocaleString()}円</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${Math.round((val / maxCatVal) * 100)}%; background:${getCategoryColor(cat)};"></div>
+          </div>
+        </div>
+      `).join("");
+
+  const itemMap = {};
+  list.forEach(r => {
+    const key = r.name;
+    if (!itemMap[key]) itemMap[key] = { count: 0, qty: 0 };
+    itemMap[key].count += 1;
+    itemMap[key].qty += (Number(r.qty) || 1);
+  });
+  const top10 = Object.entries(itemMap).sort((a, b) => b[1].qty - a[1].qty).slice(0, 10);
+  document.getElementById("topItemsList").innerHTML = top10.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">該当する履歴がありません</div>`
+    : top10.map(([name, info], idx) => `
+        <div class="rank-row">
+          <span><strong>${idx + 1}位</strong> ${name}</span>
+          <span style="color:var(--caramel); font-weight:700;">合計 ${info.qty}個（${info.count}回）</span>
+        </div>
+      `).join("");
+
+  document.getElementById("historyLogList").innerHTML = list.length === 0
+    ? `<div style="font-size:0.8rem; color:var(--subtext);">該当する履歴がありません</div>`
+    : list.slice(0, 50).map(r => `
+        <div class="history-row" style="gap:8px;">
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.7rem; color:var(--subtext);">${r.purchased_at} ・ ${r.category}</div>
+            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.name} ×${r.qty}</div>
+          </div>
+          <div style="font-weight:700; color:var(--espresso); white-space:nowrap;">${(Number(r.total_price) || 0).toLocaleString()}円</div>
+          <button class="btn-sm" style="padding:4px 8px; font-size:0.72rem; color:#C0392B; border-color:#E6B0AA;" onclick="deleteHistoryItem('${r.id}', '${String(r.name).replace(/'/g, "\\'")}')">削除</button>
+        </div>
+      `).join("");
+
+  if (typeof Chart === "undefined") return;
+
+  // 1. 区分別ドーナツチャート（区分色固定）
+  const catCtx = document.getElementById("catDoughnutChart");
+  if (catCtx) {
+    if (catChartInstance) catChartInstance.destroy();
+    catChartInstance = new Chart(catCtx, {
+      type: "doughnut",
+      data: {
+        labels: catEntries.length ? catEntries.map(e => e[0]) : ["データなし"],
+        datasets: [{
+          data: catEntries.length ? catEntries.map(e => e[1]) : [1],
+          backgroundColor: catEntries.length ? catEntries.map((e, i) => getCategoryColor(e[0], i)) : ["#EDE4D8"],
+          borderWidth: 2,
+          borderColor: "#FFFDF9"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "62%",
+        plugins: {
+          legend: { position: "right", labels: { boxWidth: 12, font: { family: "Zen Maru Gothic", size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // 2. 月別×区分別の積み上げ棒グラフ（区分フィルター連動）
+  const filteredByCatOnly = historyRecords.filter(r =>
+    dashSelectedCats.size === 0 || dashSelectedCats.has(r.category)
+  );
+  const monthKeys = [...new Set(filteredByCatOnly.map(r => r.year_month).filter(Boolean))].sort().slice(-6);
+  const activeCats = [...new Set(filteredByCatOnly.map(r => r.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
+
+  const datasets = activeCats.map((cat, idx) => ({
+    label: cat,
+    data: monthKeys.map(m =>
+      filteredByCatOnly
+        .filter(r => r.year_month === m && r.category === cat)
+        .reduce((sum, r) => sum + (Number(r.total_price) || 0), 0)
+    ),
+    backgroundColor: getCategoryColor(cat, idx),
+    borderRadius: 4,
+    maxBarThickness: 36
+  }));
+
+  const monthCtx = document.getElementById("monthBarChart");
+  if (monthCtx) {
+    if (monthChartInstance) monthChartInstance.destroy();
+    monthChartInstance = new Chart(monthCtx, {
+      type: "bar",
+      data: {
+        labels: monthKeys.length ? monthKeys.map(m => m.replace("-", "/")) : ["履歴なし"],
+        datasets: datasets.length ? datasets : [{ label: "データなし", data: [0], backgroundColor: "#EDE4D8" }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 11, font: { family: "Zen Maru Gothic", size: 11 } } }
+        },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, ticks: { callback: v => v.toLocaleString() + "円" } }
+        }
+      }
+    });
+  }
+};
