@@ -766,8 +766,9 @@ body {
 }
 
 
+
 /* ==========================================
-   「広く見る」展開時＆横スクロールの滑らかな慣性スクロール化
+   「広く見る」展開時：フィルター固定＆カード区切りスナップ
    ========================================== */
 .h-scroll {
   scroll-snap-type: none !important;
@@ -779,14 +780,52 @@ body {
   scroll-snap-align: none !important;
 }
 
+/* 「広く見る」展開時は画面全体を使いつつ、検索・フィルターは固定でリストだけ動く */
+.stock-expanded {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 64px);
+  overflow: hidden;
+  padding-bottom: 8px !important;
+}
+
+.stock-expanded .control-panel {
+  flex-shrink: 0;
+  margin-bottom: 8px !important;
+}
+
+.stock-expanded #laneBuy,
+.stock-expanded #laneCart {
+  display: none !important;
+}
+
+.stock-expanded #laneStock {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0 !important;
+}
+
+.stock-expanded #laneStock .lane-header {
+  flex-shrink: 0;
+}
+
 .stock-expanded #listStock {
+  flex: 1;
+  min-height: 0;
   max-height: none !important;
-  height: auto !important;
-  overflow: visible !important;
-  scroll-snap-type: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y proximity !important;
+  scroll-padding-top: 4px;
+  padding-bottom: 16px;
 }
 
 .stock-expanded #listStock .item-card {
+  scroll-snap-align: start !important;
   touch-action: pan-y;
   box-shadow: 0 1px 3px rgba(74, 59, 50, 0.06);
   transition: none !important;
