@@ -600,3 +600,15 @@ function downloadHistoryCsv() {
   URL.revokeObjectURL(url);
   showToast("📥 CSVをダウンロードしました！");
 }
+
+function loginWithEmail() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  if (!email || !password) {
+    document.getElementById("authErrorMsg").innerText = "メールアドレスとパスワードを入力してください。";
+    return;
+  }
+  auth.signInWithEmailAndPassword(email, password).catch(err => {
+    document.getElementById("authErrorMsg").innerText = "ログイン失敗: メールアドレスまたはパスワードを確認してください。";
+  });
+}

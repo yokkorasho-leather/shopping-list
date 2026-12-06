@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>シマコとお買い物</title>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -39,17 +39,28 @@
     </div>
   </header>
 
-  <!-- 家族専用ログインオーバーレイ -->
   <div id="authGate" class="auth-gate">
     <div class="auth-card">
       <div style="font-size:2.4rem; margin-bottom:6px;">・▴・</div>
       <h2 style="margin:0 0 6px; font-size:1.1rem;">シマコとお買い物</h2>
-      <p style="font-size:0.82rem; color:var(--subtext); margin:0 0 16px;">
-        家族とリアルタイム同期するため、許可されたGoogleアカウントでログインしてください。
+      <p style="font-size:0.82rem; color:var(--subtext); margin:0 0 14px;">
+        家族とリアルタイム同期するためログインしてください。
       </p>
-      <button class="btn-save" style="width:100%; font-size:0.95rem;" onclick="loginWithGoogle()">
-        Googleアカウントでログイン
-      </button>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+        <input type="email" id="loginEmail" class="search-input" placeholder="メールアドレス（Gmail）" autocomplete="email">
+        <input type="password" id="loginPassword" class="search-input" placeholder="パスワード" autocomplete="current-password">
+        <button class="btn-save" style="width:100%; font-size:0.95rem;" onclick="loginWithEmail()">
+          メールとパスワードでログイン
+        </button>
+      </div>
+
+      <div style="border-top:1px dashed var(--border); padding-top:12px;">
+        <button class="btn-cancel" style="width:100%; font-size:0.85rem;" onclick="loginWithGoogle()">
+          Googleアカウントでログイン（Android/PC向け）
+        </button>
+      </div>
+
       <p id="authErrorMsg" style="font-size:0.78rem; color:#C0392B; margin-top:10px;"></p>
     </div>
   </div>
@@ -136,8 +147,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="data.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
   <script>
     initMainPage();
   </script>
