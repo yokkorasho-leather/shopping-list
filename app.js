@@ -1237,3 +1237,122 @@ renderDashboard = function() {
     }
   }
 };
+
+// ==========================================
+// ダッシュボード：純粋SVGドーナツ＆月別積み上げ棒グラフ
+// ==========================================
+const _cleanRenderDash = renderDashboard;
+renderDashboard = function() {
+  _cleanRenderDash();
+
+  const bd = document.getElementById("categoryBreakdown");
+  if (bd) bd.innerHTML = "";
+
+  const list = getFilteredHistory();
+  const totalPrice = list.reduce((sum, r) => sum + (Number(r.total_price) || 0), 0);
+
+  // 1. 区分別ドーナツグラフ（SVG）
+  const catMap = {};
+  list.forEach(r => {
+    const c = r.category || "未分類";
+    catMap[c] = (catMap[c] || 0) + (Number(r.total_price) || 0);
+  });
+  const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+
+  const catWrap = document.getElementById("catChartWrap");
+  if (catWrap) {
+    catWrap.style.height = "auto";
+    if (catEntries.length === 0 || totalPrice === 0) {
+      catWrap.innerHTML = `<div style="font-size:0.8rem; color:var(--subtext); padding:16px 0;">該当する履歴がありません</div>`;
+    } else {
+      const r = 54, cx = 70, cy = 70, strokeW = 24;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+      const arcs = catEntries.map(([cat, val], idx) => {
+        const pct = val / totalPrice;
+        const dash = pct * circ;
+        const color = getCategoryColor(cat, idx);
+        const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${strokeW}" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += dash;
+        return el;
+      }).join("");
+
+      const legend = catEntries.map(([cat, val], idx) => {
+        const pct = Math.round((val / totalPrice) * 100);
+        const color = getCategoryColor(cat, idx);
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.8rem; padding:3px 0;">
+            <span style="display:flex; align-items:center; gap:6px; font-weight:700;">
+              <span style="width:10px; height:10px; border-radius:3px; background:${color}; display:inline-block;"></span>
+              ${cat} <span style="color:var(--subtext); font-weight:500;">(${pct}%)</span>
+            </span>
+            <span style="font-weight:700; color:var(--espresso);">${val.toLocaleString()}円</span>
+          </div>`;
+      }).join("");
+
+      catWrap.innerHTML = `
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <svg width="140" height="140" viewBox="0 0 140 140" style="flex-shrink:0;">
+            ${arcs}
+            <text x="70" y="66" text-anchor="middle" font-size="10" fill="#8C7A6B" font-weight="700">合計</text>
+            <text x="70" y="82" text-anchor="middle" font-size="13" fill="#4A3B32" font-weight="700">${totalPrice.toLocaleString()}円</text>
+          </svg>
+          <div style="flex:1; min-width:150px;">${legend}</div>
+        </div>`;
+    }
+  }
+
+  // 2. 月別×区分別の積み上げ棒グラフ（HTML/CSS）
+  const monthWrap = document.getElementById("monthChartWrap");
+  if (monthWrap) {
+    monthWrap.style.height = "auto";
+    const filteredByCatOnly = historyRecords.filter(r =>
+      dashSelectedCats.size === 0 || dashSelectedCats.has(r.category)
+    );
+    const monthKeys = [...new Set(filteredByCatOnly.map(r => r.year_month).filter(Boolean))].sort().slice(-6);
+    const activeCats = [...new Set(filteredByCatOnly.map(r => r.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
+
+    if (monthKeys.length === 0) {
+      monthWrap.innerHTML = `<div style="font-size:0.8rem; color:var(--subtext); padding:16px 0;">該当する履歴がありません</div>`;
+    } else {
+      const monthTotals = monthKeys.map(m =>
+        filteredByCatOnly.filter(r => r.year_month === m).reduce((s, r) => s + (Number(r.total_price) || 0), 0)
+      );
+      const maxMonthTotal = Math.max(...monthTotals, 1);
+
+      const barsHtml = monthKeys.map((m, mIdx) => {
+        const mTotal = monthTotals[mIdx];
+        const segments = activeCats.map((cat, cIdx) => {
+          const val = filteredByCatOnly
+            .filter(r => r.year_month === m && r.category === cat)
+            .reduce((s, r) => s + (Number(r.total_price) || 0), 0);
+          if (val <= 0) return "";
+          const hPct = Math.max(4, Math.round((val / maxMonthTotal) * 120));
+          return `<div title="${cat}: ${val.toLocaleString()}円" style="width:100%; height:${hPct}px; background:${getCategoryColor(cat, cIdx)};"></div>`;
+        }).join("");
+
+        return `
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:44px;">
+            <span style="font-size:0.7rem; font-weight:700; color:var(--espresso);">${mTotal.toLocaleString()}円</span>
+            <div style="width:32px; height:124px; display:flex; flex-direction:column-reverse; justify-content:flex-start; background:#F5EFE6; border-radius:8px; overflow:hidden; padding:2px;">
+              ${segments}
+            </div>
+            <span style="font-size:0.72rem; color:var(--subtext); font-weight:700;">${m.replace("-", "/")}</span>
+          </div>`;
+      }).join("");
+
+      const catLegend = activeCats.map((cat, idx) => `
+        <span style="display:inline-flex; align-items:center; gap:4px; font-size:0.72rem; color:var(--subtext); font-weight:700;">
+          <span style="width:9px; height:9px; border-radius:2px; background:${getCategoryColor(cat, idx)}; display:inline-block;"></span>${cat}
+        </span>`).join("");
+
+      monthWrap.innerHTML = `
+        <div style="display:flex; align-items:flex-end; justify-content:space-around; gap:8px; padding-top:8px;">
+          ${barsHtml}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:10px; padding-top:8px; border-top:1px dashed #E6DCCF;">
+          ${catLegend}
+        </div>`;
+    }
+  }
+};
