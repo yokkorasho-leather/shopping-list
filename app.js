@@ -780,3 +780,30 @@ renderMaster = function() {
         </div>
       `).join("");
 };
+
+async function applyDefaultPricesToCloud() {
+  if (!confirm("単価が未設定（0円・空欄）の商品に、デフォルトの参考価格を一括反映しますか？\n※すでに設定済みの単価や買い物ステータスはそのまま残ります。")) return;
+  showToast("参考価格を反映中...");
+  const priceMap = {};
+  INITIAL_ITEMS.forEach(it => {
+    if (Number(it.price) > 0) priceMap[String(it.id)] = Number(it.price);
+  });
+
+  const batch = db.batch();
+  let updatedCount = 0;
+  items.forEach(item => {
+    const defaultPrice = priceMap[String(item.id)];
+    if (defaultPrice && (!item.price || Number(item.price) === 0)) {
+      const ref = db.collection("items").doc(String(item.id));
+      batch.update(ref, { price: defaultPrice });
+      updatedCount++;
+    }
+  });
+
+  if (updatedCount === 0) {
+    showToast("反映対象（未設定で相場ありの商品）はありませんでした");
+    return;
+  }
+  await batch.commit();
+  showToast(`✅ ${updatedCount}件の参考価格を反映しました！`);
+}
