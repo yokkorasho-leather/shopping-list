@@ -780,3 +780,13 @@ body {
   box-shadow: 0 1px 3px rgba(74, 59, 50, 0.06);
   transition: transform 0.12s ease-out;
 }
+
+/* 横スクロール時もスナップ引っかかりを無くして慣性スクロールを滑らかにする */
+.lane-grid {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+.lane-grid .item-card {
+  scroll-snap-align: none !important;
+}
