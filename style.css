@@ -1013,3 +1013,18 @@ body {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* ==========================================
+   アプリ全体の描画レスポンス最大化＆残像ゼロ化
+   ========================================== */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* トースト通知だけはふわっと消えるよう例外許可 */
+.toast {
+  transition: opacity 0.2s ease !important;
+}
