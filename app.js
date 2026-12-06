@@ -4,6 +4,7 @@ const HISTORY_KEY = "shima_shopping_history_v1";
 let items = [];
 let selectedCategories = new Set();
 let sortMode = "category";
+let isStockExpanded = false;
 
 function loadItems() {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -33,6 +34,14 @@ function initMainPage() {
   renderCategoryChips();
   renderMain();
   setupCompleteButtonHold();
+}
+
+function toggleStockExpand() {
+  isStockExpanded = !isStockExpanded;
+  const container = document.getElementById("mainContainer");
+  const btn = document.getElementById("expandStockBtn");
+  container.classList.toggle("stock-expanded", isStockExpanded);
+  btn.innerText = isStockExpanded ? "⤡ 3段表示に戻す" : "⤢ 広く見る";
 }
 
 function renderCategoryChips() {
@@ -182,7 +191,10 @@ function changeQty(id, delta) {
   const item = items.find(i => String(i.id) === String(id));
   if (!item) return;
   const nextQty = (Number(item.qty) || 1) + delta;
-  if (nextQty >= 1) {
+  if (nextQty <= 0) {
+    item.qty = 1;
+    moveItem(id, 0);
+  } else {
     item.qty = nextQty;
     saveItems();
     renderMain();

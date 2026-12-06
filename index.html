@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>おうちのお買い物リスト</title>
+  <title>シマコとお買い物</title>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -13,14 +13,7 @@
     <div class="header-left">
       <svg class="shima-icon" viewBox="0 0 120 120" aria-hidden="true">
         <path d="M22 86 L6 102 L14 106 L28 92 Z" fill="#4A3B32"/>
-        <path d="M60 18
-                 C72 16, 84 22, 90 32
-                 C98 38, 102 50, 99 62
-                 C102 74, 94 88, 80 94
-                 C68 99, 52 99, 40 94
-                 C26 88, 18 74, 21 62
-                 C18 50, 22 38, 30 32
-                 C36 22, 48 16, 60 18 Z"
+        <path d="M60 18 C72 16, 84 22, 90 32 C98 38, 102 50, 99 62 C102 74, 94 88, 80 94 C68 99, 52 99, 40 94 C26 88, 18 74, 21 62 C18 50, 22 38, 30 32 C36 22, 48 16, 60 18 Z"
               fill="#FFFFFF" stroke="#4A3B32" stroke-width="3.2" stroke-linejoin="round"/>
         <path d="M52 18 Q56 10 61 17 Q66 10 69 18" fill="#FFFFFF" stroke="#4A3B32" stroke-width="2.8" stroke-linecap="round"/>
         <path d="M23 56 C13 62, 14 76, 24 80 C30 75, 29 63, 23 56 Z" fill="#9C7A5B" stroke="#4A3B32" stroke-width="2.5"/>
@@ -36,14 +29,14 @@
         <ellipse cx="83" cy="53" rx="5.5" ry="3.2" fill="#FFB3AE" opacity="0.8"/>
       </svg>
       <div>
-        <h1>おうちのお買い物リスト</h1>
-        <span class="subtitle">家族のカフェ風リスト</span>
+        <h1>シマコとお買い物</h1>
+        <span class="subtitle">No shimaenaga No life</span>
       </div>
     </div>
     <a href="master.html" class="nav-btn">⚙️ マスタ管理</a>
   </header>
 
-  <main class="main-container">
+  <main id="mainContainer" class="main-container">
     <section class="control-panel">
       <div class="filter-header">
         <span class="control-label">区分フィルター（複数選択可）</span>
@@ -63,7 +56,18 @@
     <section class="lane lane-plan">
       <div class="lane-header">
         <div class="lane-title">
-          <span class="mini-shima">・▴・</span> 買う予定リスト
+          <svg class="mini-shima-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M50 14 C65 12, 80 22, 84 38 C90 52, 86 72, 70 82 C56 90, 44 90, 30 82 C14 72, 10 52, 16 38 C20 22, 35 12, 50 14 Z" fill="#FFFFFF" stroke="#4A3B32" stroke-width="5"/>
+            <path d="M43 14 Q47 6 51 13 Q55 6 58 14" fill="#FFFFFF" stroke="#4A3B32" stroke-width="4" stroke-linecap="round"/>
+            <path d="M16 48 C8 54, 10 68, 19 71" fill="#9C7A5B" stroke="#4A3B32" stroke-width="4"/>
+            <path d="M84 48 C92 54, 90 68, 81 71" fill="#9C7A5B" stroke="#4A3B32" stroke-width="4"/>
+            <circle cx="37" cy="44" r="4.5" fill="#2C221E"/>
+            <circle cx="63" cy="44" r="4.5" fill="#2C221E"/>
+            <polygon points="46,47 54,47 50,53" fill="#2C221E"/>
+            <ellipse cx="29" cy="51" rx="5" ry="3" fill="#FFB3AE"/>
+            <ellipse cx="71" cy="51" rx="5" ry="3" fill="#FFB3AE"/>
+          </svg>
+          買う予定リスト
           <span id="countPlan" class="count-badge">0</span>
         </div>
         <span class="lane-hint">タップでカゴへ ➔</span>
@@ -83,17 +87,27 @@
 
       <button id="completeBtn" class="btn-complete" disabled>
         <div id="completeProgress" class="progress-fill"></div>
-        <span class="btn-complete-text">・▴・ 長押しで購入完了（履歴へ送信）</span>
+        <span class="btn-complete-text">
+          <svg class="btn-shima-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="52" r="36" fill="#FFFFFF" stroke="#4A3B32" stroke-width="5"/>
+            <circle cx="37" cy="47" r="4.5" fill="#2C221E"/>
+            <circle cx="63" cy="47" r="4.5" fill="#2C221E"/>
+            <polygon points="46,50 54,50 50,56" fill="#2C221E"/>
+            <ellipse cx="29" cy="54" rx="5" ry="3" fill="#FFB3AE"/>
+            <ellipse cx="71" cy="54" rx="5" ry="3" fill="#FFB3AE"/>
+          </svg>
+          長押しで購入完了（履歴へ送信）
+        </span>
       </button>
     </section>
 
     <section class="lane lane-stock">
       <div class="lane-header">
-        <div class="lane-title">
+        <div class="lane-title" onclick="toggleStockExpand()" style="cursor:pointer;">
           📦 いつものリスト
           <span id="countStock" class="count-badge">0</span>
         </div>
-        <span class="lane-hint">タップで買う予定へ ➔</span>
+        <button id="expandStockBtn" class="btn-expand" onclick="toggleStockExpand()">⤢ 広く見る</button>
       </div>
       <div id="listStock" class="h-scroll h-scroll-2row"></div>
     </section>
@@ -101,8 +115,8 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
   <script>
     initMainPage();
   </script>

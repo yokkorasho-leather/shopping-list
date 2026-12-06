@@ -57,6 +57,7 @@ body {
   background: rgba(255, 255, 255, 0.18);
   padding: 1px 8px;
   border-radius: 10px;
+  letter-spacing: 0.02em;
 }
 
 .nav-btn {
@@ -181,6 +182,7 @@ body {
   border-radius: 16px;
   padding: 10px;
   border: 1.5px solid var(--border);
+  transition: all 0.2s ease;
 }
 
 .lane-plan {
@@ -198,6 +200,12 @@ body {
   padding: 12px 10px;
 }
 
+/* いつものリスト広く見るモード */
+.main-container.stock-expanded .lane-plan,
+.main-container.stock-expanded .lane-basket {
+  display: none;
+}
+
 .lane-header {
   display: flex;
   justify-content: space-between;
@@ -206,20 +214,25 @@ body {
 }
 
 .lane-title {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 700;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.mini-shima {
-  background: white;
-  border: 1.5px solid var(--espresso);
-  border-radius: 50%;
-  padding: 1px 6px;
-  font-size: 0.72rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+.mini-shima-svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12));
+}
+
+.btn-shima-svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 4px;
 }
 
 .count-badge {
@@ -232,6 +245,23 @@ body {
 .lane-hint {
   font-size: 0.7rem;
   color: var(--subtext);
+}
+
+.btn-expand {
+  background: #EFE7DD;
+  border: 1.5px solid var(--border);
+  color: var(--espresso);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.main-container.stock-expanded .btn-expand {
+  background: var(--caramel);
+  color: white;
+  border-color: var(--caramel);
 }
 
 .h-scroll {
@@ -255,8 +285,22 @@ body {
   min-height: 152px;
 }
 
+/* 広く見るモード時は3列の縦スクロールグリッドに展開 */
+.main-container.stock-expanded .h-scroll-2row {
+  display: grid;
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-columns: unset;
+  overflow-x: visible;
+  max-height: 62vh;
+  overflow-y: auto;
+  gap: 8px;
+}
+
 .h-scroll::-webkit-scrollbar {
   height: 5px;
+  width: 5px;
 }
 
 .h-scroll::-webkit-scrollbar-thumb {
@@ -299,6 +343,11 @@ body {
   padding: 9px 10px;
 }
 
+.main-container.stock-expanded .h-scroll-2row .item-card {
+  touch-action: pan-y;
+  min-height: 66px;
+}
+
 .lane-plan .item-card {
   background: #FFF9F2;
   border: 1.5px solid var(--caramel);
@@ -334,7 +383,7 @@ body {
 }
 
 .card-name {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.25;
   word-break: break-word;
@@ -429,6 +478,8 @@ body {
 .btn-complete-text {
   position: relative;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
 }
 
 .toast {
@@ -453,6 +504,7 @@ body {
   opacity: 1;
 }
 
+/* マスタ管理画面 */
 .master-container {
   max-width: 600px;
   margin: 0 auto;
