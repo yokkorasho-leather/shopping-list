@@ -450,7 +450,7 @@ function openEditModal(id = null) {
     document.getElementById("editId").value = "";
     document.getElementById("editName").value = "";
     document.getElementById("editCategory").value = "食料品";
-    document.getElementById("editAisle").value = "8";
+    document.getElementById("editAisle").value = "1";
     document.getElementById("editPrice").value = "";
   }
 }
