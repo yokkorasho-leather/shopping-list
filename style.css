@@ -1028,3 +1028,35 @@ body {
 .toast {
   transition: opacity 0.2s ease !important;
 }
+
+/* ==========================================
+   文字拡大・ズーム時でもヘッダーやレーン見出しが折り返して崩れないよう保護
+   ========================================== */
+.app-header h1 {
+  font-size: 16px !important;
+  white-space: nowrap !important;
+}
+
+.app-header .subtitle {
+  font-size: 10.5px !important;
+  white-space: nowrap !important;
+}
+
+.app-header .nav-btn {
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+}
+
+.lane-header,
+.lane-title,
+.lane-hint {
+  white-space: nowrap !important;
+}
+
+.lane-title {
+  font-size: 15px !important;
+}
+
+.lane-hint {
+  font-size: 11px !important;
+}
